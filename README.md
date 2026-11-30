@@ -74,3 +74,32 @@ Mengotomatisasi deployment container menggunakan file `docker-compose.yml`. Ini 
 
 <img width="803" height="118" alt="gambar" src="https://github.com/user-attachments/assets/b6679222-cd9f-48a5-a2ea-f0835b06ea12" />
 <img width="803" height="92" alt="gambar" src="https://github.com/user-attachments/assets/283bbc05-3035-48ba-a992-80d10047f27e" />
+
+## Lab 6: Site-to-Site WireGuard VPN with CGNAT Traversal & Dynamic DNS
+
+**Deskripsi Proyek:**
+Membangun koneksi VPN Site-to-Site yang aman antara jaringan lokal (On-Premise) yang berada di balik CGNAT (Indihome) dengan Cloud Server (AWS EC2) yang memiliki IP Publik dinamis. Proyek ini memungkinkan mengakses perangkat jaringan (MikroTik & Access Point) dari jarak jauh tanpa memerlukan IP Publik statis atau Port Forwarding.
+
+**Teknologi yang Digunakan:**
+- **Server:** AWS EC2 (Ubuntu Server)
+- **Client/Router:** MikroTik RouterOS v7 (GR3)
+- **End User:** Debian Linux (Laptop)
+- **Protokol VPN:** WireGuard
+- **Dynamic DNS:** DuckDNS
+- **Otomatisasi:** Bash Scripting & Cronjob
+
+**Tantangan & Solusi (Real-World Problem Solving):**
+1. **Tantangan:** Koneksi internet di kampung menggunakan Indihome yang berada di balik CGNAT (IP Private), sehingga tidak bisa diakses langsung dari luar.
+   - **Solusi:** Menjadikan MikroTik sebagai *WireGuard Client* yang selalu menginisiasi koneksi keluar (outbound) ke AWS EC2.
+2. **Tantangan:** IP Publik AWS EC2 bersifat dinamis (berubah setiap kali instance di-*restart*).
+   - **Solusi:** Mengimplementasikan DuckDNS dan *Bash Script* yang dijalankan via *Cronjob* (setiap 5 menit dan saat *reboot*) untuk memperbarui IP secara otomatis.
+3. **Tantangan:** AWS hanya mengenali IP Tunnel MikroTik, sehingga paket dari laptop Debian (Client 2) tidak bisa dirutekan ke jaringan lokal kampung (192.168.88.0/24).
+   - **Solusi:** Menambahkan *Subnet Routing* (192.168.88.0/24) ke dalam konfigurasi `AllowedIPs` pada sisi Server (AWS) dan mengaktifkan `IP Forwarding` + `iptables` di AWS.
+4. **Tantangan:** Sistem Hotspot MikroTik memblokir akses ke IP Access Point dari luar.
+   - **Solusi:** Menambahkan aturan *IP Binding (Bypass)* pada Hotspot MikroTik dan menerapkan *NAT Masquerade* pada interface WireGuard.
+
+**Hasil Akhir:**
+Berhasil melakukan *remote management* (Winbox & Web UI) ke perangkat MikroTik dan Access Point (Ruijie & Tenda) di kampung halaman secara langsung dari laptop Debian di kota lain, hanya menggunakan koneksi internet standar.
+
+<img width="1211" height="735" alt="gambar" src="https://github.com/user-attachments/assets/de0b928e-8f79-46c5-b16b-b17d159d5c5a" />
+<img width="1366" height="696" alt="gambar" src="https://github.com/user-attachments/assets/7798ee9b-4d46-4349-8339-f87a25495536" />
